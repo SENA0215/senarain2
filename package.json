@@ -1,18 +1,14 @@
+
 {
-  "name": "minna-talk-render-server",
+  "name": "minna-talk",
   "version": "1.0.0",
-  "private": true,
-  "description": "Minna Talk API for Render",
+  "description": "みんなのチャットアプリ",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
   "dependencies": {
-    "cors": "^2.8.5",
     "express": "^4.21.2",
-    "pg": "^8.13.1"
+    "socket.io": "^4.8.1"
   }
 }
