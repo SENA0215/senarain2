@@ -1,7 +1,27 @@
 const API = "https://minna-talk.onrender.com"; // Renderで公開したURLに置き換える
 const $=s=>document.querySelector(s);let me=JSON.parse(localStorage.getItem("mt_me")||"null"),activeRoom=null,rooms=[],friends=[],pc=null,currentCall=null,callPoll=null,receipts=[];
 const modal=$("#modal");async function ask(title,label,placeholder=""){return new Promise(resolve=>{$("#modalTitle").textContent=title;$("#modalBody").innerHTML=`<label>${label}<input id="modalInput" placeholder="${placeholder.replaceAll('"',"&quot;")}"></label>`;$("#modalOk").onclick=e=>{e.preventDefault();let v=$("#modalInput").value.trim();modal.close();resolve(v)};modal.showModal();$("#modalInput").focus()})}
-async function api(path,body){try{let r=await fetch(API+path,{method:body?"POST":"GET",headers:{"content-type":"application/json","authorization":"Bearer "+(me?.token||"")},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||"通信エラー");return d}catch(e){if(!API){return null}alert(e.message);return null}}
+async function api(path,body){
+  try {
+    const r = await fetch(API + path, {
+      method: body !== undefined ? "POST" : "GET",
+      headers: {
+        "content-type": "application/json",
+        "authorization": "Bearer " + (me?.token || "")
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+
+    const d = await r.json();
+
+    if (!r.ok) throw Error(d.error || "通信エラー");
+
+    return d;
+  } catch (e) {
+    alert(e.message);
+    return null;
+  }
+}try{let r=await fetch(API+path,{method:body?"POST":"GET",headers:{"content-type":"application/json","authorization":"Bearer "+(me?.token||"")},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||"通信エラー");return d}catch(e){if(!API){return null}alert(e.message);return null}}
 function setView(v){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("#"+v).classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v))}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 async function refresh(){let d=await api("/api/bootstrap");if(d){rooms=d.rooms||[];friends=d.friends||[]}else{rooms=JSON.parse(localStorage.getItem("mt_rooms")||"[]");friends=JSON.parse(localStorage.getItem("mt_friends")||"[]")}render()}
