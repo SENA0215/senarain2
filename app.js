@@ -15,13 +15,13 @@ async function api(path,body){
     const d = await r.json();
 
     if (!r.ok) throw Error(d.error || "通信エラー");
-
-    return d;
   } catch (e) {
     alert(e.message);
     return null;
   }
-function setView(v){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("#"+v).classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v))}
+}
+
+function setView(v){{document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("#"+v).classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v))}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 async function refresh(){let d=await api("/api/bootstrap");if(d){rooms=d.rooms||[];friends=d.friends||[]}else{rooms=JSON.parse(localStorage.getItem("mt_rooms")||"[]");friends=JSON.parse(localStorage.getItem("mt_friends")||"[]")}render()}
 function persist(){localStorage.setItem("mt_rooms",JSON.stringify(rooms));localStorage.setItem("mt_friends",JSON.stringify(friends))}
