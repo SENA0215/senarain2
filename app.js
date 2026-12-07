@@ -157,19 +157,36 @@ $("#friendList").onclick = async e => {
 
   if (!friend) return;
 
-  const existing = rooms.find(r =>
-    !r.group && r.name === friend.nickname
-  );
+  // サーバー側で1対1トークを取得・作成
+  const d = await api("/api/direct-room", {
+    friendId: friend.id
+  });
 
-  if (existing) {
-    openRoom(existing.id);
+  if (!d?.room) {
+    alert("トークを開けませんでした");
     return;
   }
 
-  const d = await api("/api/rooms", {
-    name: friend.nickname,
-    group: false
-  });
+  // 既存トークがあれば重複登録しない
+  const index = rooms.findIndex(r =>
+    r.id === d.room.id
+  );
+
+  if (index >= 0) {
+    rooms[index] = {
+      ...rooms[index],
+      ...d.room
+    };
+  } else {
+    rooms.unshift(d.room);
+  }
+
+  persist();
+  render();
+
+  // トークを開く
+  openRoom(d.room.id);
+};
 
   if (!d?.room) {
     alert("トークを作成できませんでした");
