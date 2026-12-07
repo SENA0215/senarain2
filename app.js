@@ -26,8 +26,15 @@ function setView(v){document.querySelectorAll(".view").forEach(x=>x.classList.re
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 async function refresh(){let d=await api("/api/bootstrap");if(d){rooms=d.rooms||[];friends=d.friends||[]}else{rooms=JSON.parse(localStorage.getItem("mt_rooms")||"[]");friends=JSON.parse(localStorage.getItem("mt_friends")||"[]")}render()}
 function persist(){localStorage.setItem("mt_rooms",JSON.stringify(rooms));localStorage.setItem("mt_friends",JSON.stringify(friends))}
-function render(){let q=$("#search").value.toLowerCase();$("#chatList").innerHTML=rooms.filter(r=>r.name.toLowerCase().includes(q)).map(r=>`<div class="item" data-room="${r.id}"><div class="avatar">💬</div><div class="item-main"><b>${esc(r.name)}</b><small>${esc(r.last||"メッセージはまだありません")}</small></div></div>`).join("")||'<p class="muted">トークはまだありません。</p>';$("#friendList").innerHTML=friends.map(f=>`<div class="item"><div class="avatar">🙂</div><div class="item-main"><b>${esc(f.nickname)}</b><small>${esc(f.id||"友だち")}</small></div></div>`).join("")||'<p class="muted">友だちはまだいません。</p>';$("#groupList").innerHTML=rooms.filter(r=>r.group).map(r=>`<div class="item" data-room="${r.id}"><div class="avatar">👥</div><div class="item-main"><b>${esc(r.name)}</b><small>${esc(r.last||"グループ")}</small></div></div>`).join("")}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("#friendList").innerHTML=friends.map(f=>`
+<div class="item" data-friend="${esc(f.id)}">
+  <div class="avatar">🙂</div>
+  <div class="item-main">
+    <b>${esc(f.nickname)}</b>
+    <small>${esc(f.id||"友だち")}</small>
+  </div>
+</div>
+`).join("")||'<p class="muted">友だちはまだいません。</p>';function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("#chatList").onclick=e=>{let x=e.target.closest("[data-room]");if(x)openRoom(x.dataset.room)};$("#groupList").onclick=e=>{let x=e.target.closest("[data-room]");if(x)openRoom(x.dataset.room)};
 $("#friendList").onclick=async e=>{
   let x=e.target.closest("[data-friend]");
