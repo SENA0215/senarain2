@@ -165,9 +165,17 @@ app.post('/api/direct-room', async (req, res) => {
       room: { id, name, group: false, messages: [] }
     });
   } catch (e) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      console.error('Rollback failed:', rollbackError);
+    }
+
     console.error(e);
-    sendError(res, 500, 'トークを作成できませんでした');
+
+    if (!res.headersSent) {
+      sendError(res, 500, 'トークを作成できませんでした');
+    }
   } finally {
     client.release();
   }
