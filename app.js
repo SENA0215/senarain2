@@ -29,6 +29,27 @@ function persist(){localStorage.setItem("mt_rooms",JSON.stringify(rooms));localS
 function render(){let q=$("#search").value.toLowerCase();$("#chatList").innerHTML=rooms.filter(r=>r.name.toLowerCase().includes(q)).map(r=>`<div class="item" data-room="${r.id}"><div class="avatar">💬</div><div class="item-main"><b>${esc(r.name)}</b><small>${esc(r.last||"メッセージはまだありません")}</small></div></div>`).join("")||'<p class="muted">トークはまだありません。</p>';$("#friendList").innerHTML=friends.map(f=>`<div class="item"><div class="avatar">🙂</div><div class="item-main"><b>${esc(f.nickname)}</b><small>${esc(f.id||"友だち")}</small></div></div>`).join("")||'<p class="muted">友だちはまだいません。</p>';$("#groupList").innerHTML=rooms.filter(r=>r.group).map(r=>`<div class="item" data-room="${r.id}"><div class="avatar">👥</div><div class="item-main"><b>${esc(r.name)}</b><small>${esc(r.last||"グループ")}</small></div></div>`).join("")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("#chatList").onclick=e=>{let x=e.target.closest("[data-room]");if(x)openRoom(x.dataset.room)};$("#groupList").onclick=e=>{let x=e.target.closest("[data-room]");if(x)openRoom(x.dataset.room)};
+$("#friendList").onclick=async e=>{
+  let x=e.target.closest("[data-friend]");
+  if(!x)return;
+
+  let friend=friends.find(f=>String(f.id)===x.dataset.friend);
+  if(!friend)return;
+
+  let d=await api("/api/rooms",{name:friend.nickname,group:false});
+  if(!d?.room){
+    alert("トークを作成できませんでした");
+    return;
+  }
+
+  if(!rooms.some(r=>r.id===d.room.id)){
+    rooms.unshift(d.room);
+  }
+
+  persist();
+  render();
+  openRoom(d.room.id);
+};
 async function makeRoom(name,group=false){let d=await api("/api/rooms",{name,group});let r=d?.room||{id:crypto.randomUUID(),name,group,messages:[]};rooms.unshift(r);persist();render();openRoom(r.id)}
 $("#newChat").onclick=async()=>{let n=await ask("新しいトーク","トーク名または相手の名前");if(n)makeRoom(n)};$("#newGroup").onclick=async()=>{let n=await ask("グループ作成","グループ名");if(n)makeRoom(n,true)};
 $("#addFriend").onclick=async()=>{let n=await ask("友だち追加","相手のニックネーム");if(!n)return;let d=await api("/api/friends",{userId:n});if(d?.friend){friends.push(d.friend);persist();render()}else if(!API){friends.push({nickname:n});persist();render()}};
