@@ -31,4 +31,47 @@ async function pollCall(id,caller,kind){let d=await api("/api/calls/"+id);if(!d?
 async function answerCall(id,kind){await api("/api/calls/"+id,{action:"accept"});await setupPeer(kind,false,id)}
 async function endCall(notifyPeer){if(callPoll)clearInterval(callPoll);callPoll=null;if(notifyPeer&&currentCall)await api("/api/calls/"+currentCall,{action:"end"});if(pc){pc.getSenders().forEach(s=>s.track?.stop());pc.close();pc=null}currentCall=null;$("#callStatus").hidden=true;$("#callStatus").innerHTML=""}
 $("#voiceCall").onclick=()=>startCall("audio");$("#videoCall").onclick=()=>startCall("video");
-boot();
+async function boot(){
+  if(me && String(me.token || "").startsWith("local-")){
+    localStorage.removeItem("mt_me");
+    me=null;
+  }
+
+  if(!me){
+    let nick=await ask("ようこそ！","ニックネーム","例：たっくん");
+    if(!nick) nick="ゲスト"+Math.floor(Math.random()*9000+1000);
+
+    let result=await api("/api/guest",{nickname:nick});
+
+    if(!result?.token || !result?.user?.id){
+      alert("ゲスト登録に失敗しました。Renderのデータベース接続を確認してください。");
+      return;
+    }
+
+    me={
+      nickname:result.user.nickname,
+      token:result.token,
+      id:result.user.id
+    };
+
+    localStorage.setItem("mt_me",JSON.stringify(me));
+  }
+
+  $("#meLabel").textContent=me.nickname;
+  $("#nickname").value=me.nickname;
+
+  await refresh();
+
+  if("Notification" in window && Notification.permission==="default"){
+    let n=document.createElement("button");
+    n.textContent="🔔 通知を有効にする";
+    n.onclick=async()=>{
+      let p=await Notification.requestPermission();
+      n.remove();
+      if(p==="granted")notify("通知を有効にしました","新着メッセージをお知らせします");
+    };
+    $("#profile").append(n);
+  }
+
+  setInterval(checkIncoming,5000);
+}
