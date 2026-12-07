@@ -109,6 +109,70 @@ app.post('/api/friends', async (req, res) => {
 });
 
 
+app.post('/api/direct-room', async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const friendId = String(req.body.friendId || '');
+
+    if (!friendId || friendId === req.me.id) {
+      return sendError(res, 400, '相手を指定してください');
+    }
+
+    await client.query('BEGIN');
+
+    const friend = await client.query(
+      'SELECT id,nickname FROM users WHERE id=$1',
+      [friendId]
+    );
+
+    if (!friend.rows[0]) {
+      await client.query('ROLLBACK');
+      return sendError(res, 404, 'ユーザーが見つかりません');
+    }
+
+    const existing = await client.query(`
+      SELECT r.id,r.name,r.is_group AS "group"
+      FROM rooms r
+      JOIN room_members a ON a.room_id=r.id AND a.user_id=$1
+      JOIN room_members b ON b.room_id=r.id AND b.user_id=$2
+      WHERE r.is_group=false
+        AND (SELECT COUNT(*) FROM room_members x WHERE x.room_id=r.id)=2
+      LIMIT 1
+    `, [req.me.id, friendId]);
+
+    if (existing.rows[0]) {
+      await client.query('COMMIT');
+      return res.json({ room: existing.rows[0] });
+    }
+
+    const id = makeId();
+    const name = friend.rows[0].nickname;
+
+    await client.query(
+      'INSERT INTO rooms(id,name,is_group,owner_id) VALUES($1,$2,false,$3)',
+      [id, name, req.me.id]
+    );
+
+    await client.query(
+      'INSERT INTO room_members(room_id,user_id) VALUES($1,$2),($1,$3)',
+      [id, req.me.id, friendId]
+    );
+
+    await client.query('COMMIT');
+
+    res.json({
+      room: { id, name, group: false, messages: [] }
+    });
+  } catch (e) {
+    await client.query('ROLLBACK');
+    console.error(e);
+    sendError(res, 500, 'トークを作成できませんでした');
+  } finally {
+    client.release();
+  }
+});
+
 app.post('/api/rooms', async (req, res) => {
   const client = await pool.connect();
   try {
