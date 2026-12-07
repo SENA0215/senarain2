@@ -188,27 +188,7 @@ $("#friendList").onclick = async e => {
   openRoom(d.room.id);
 };
 
-  if (!d?.room) {
-    alert("トークを作成できませんでした");
-    return;
-  }
 
-  const invited = await api(
-    "/api/rooms/" + d.room.id + "/invite",
-    { user: friend.nickname }
-  );
-
-  rooms.unshift(d.room);
-  persist();
-  render();
-
-  if (!invited) {
-    alert("トークは作成されましたが、招待できませんでした。");
-    return;
-  }
-
-  openRoom(d.room.id);
-};
 
 async function makeRoom(name, group = false) {
   const d = await api("/api/rooms", { name, group });
