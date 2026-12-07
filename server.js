@@ -72,16 +72,42 @@ app.get('/api/bootstrap', async (req, res) => {
   } catch (e) { console.error(e); sendError(res, 500, 'データ取得に失敗しました'); }
 });
 
+
 app.post('/api/friends', async (req, res) => {
   try {
     const key = String(req.body.userId || '').trim();
-    const found = await pool.query('SELECT id,nickname FROM users WHERE id=$1 OR nickname=$1 LIMIT 1', [key]);
+
+    if (!key) {
+      return sendError(res, 400, 'ニックネームまたはユーザーIDを入力してください');
+    }
+
+    const found = await pool.query(
+      'SELECT id,nickname FROM users WHERE id=$1 OR nickname=$1 LIMIT 1',
+      [key]
+    );
+
     const friend = found.rows[0];
-    if (!friend) return sendError(res, 404, 'ユーザーが見つかりません');
-    await pool.query('INSERT INTO friends(user_id,friend_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [req.me.id, friend.id]);
+
+    if (!friend) {
+      return sendError(res, 404, 'ユーザーが見つかりません');
+    }
+
+    if (friend.id === req.me.id) {
+      return sendError(res, 400, '自分自身は追加できません');
+    }
+
+    await pool.query(
+      'INSERT INTO friends(user_id,friend_id) VALUES($1,$2) ON CONFLICT DO NOTHING',
+      [req.me.id, friend.id]
+    );
+
     res.json({ friend });
-  } catch (e) { console.error(e); sendError(res, 500, '友だち追加に失敗しました'); }
+  } catch (e) {
+    console.error(e);
+    sendError(res, 500, '友だち追加に失敗しました');
+  }
 });
+
 
 app.post('/api/rooms', async (req, res) => {
   const client = await pool.connect();
