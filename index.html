@@ -1,12 +1,104 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06c755"><title>みんなトーク</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="app">
-<header><div class="brand"><span class="logo">●</span><b>みんなトーク</b></div><div id="meLabel" class="me">ゲスト</div></header>
-<nav class="tabs"><button class="tab active" data-view="chats">トーク</button><button class="tab" data-view="friends">友だち</button><button class="tab" data-view="groups">グループ</button><button class="tab" data-view="profile">設定</button></nav>
-<main>
-<section id="chats" class="view active"><div class="section-head"><h2>トーク</h2><button id="newChat">＋ 新しいトーク</button></div><input id="search" placeholder="トークを検索"><div id="chatList" class="list"></div></section>
-<section id="friends" class="view"><div class="section-head"><h2>友だち</h2><button id="addFriend">＋ 追加</button></div><div id="friendList" class="list"></div></section>
-<section id="groups" class="view"><div class="section-head"><h2>グループ</h2><button id="newGroup">＋ 作成</button></div><div id="groupList" class="list"></div></section>
-<section id="profile" class="view"><h2>プロフィール・設定</h2><label>ニックネーム<input id="nickname" maxlength="24" placeholder="ニックネーム"></label><label>プロフィール画像<input id="avatar" type="file" accept="image/*"></label><button id="saveProfile">保存</button><p class="muted">ニックネームだけで参加できます。公開チャットでは個人情報を書かないでください。</p><button id="logout" class="danger">この端末からログアウト</button></section>
-<section id="room" class="view"><div class="room-head"><button id="back">← 戻る</button><b id="roomTitle">トーク</b><button id="inviteMember">＋招待</button><button id="voiceCall">📞</button><button id="videoCall">🎥</button><button id="roomInfo">ⓘ</button></div><div id="callStatus" class="call-status" hidden></div><div id="messages" class="messages"></div><div class="composer"><button id="emoji">☺</button><label class="attach">＋<input id="imageFile" type="file" accept="image/*"></label><input id="messageInput" placeholder="メッセージを入力"><button id="send">送信</button></div><div class="stamps"><button data-stamp="👍">👍</button><button data-stamp="❤️">❤️</button><button data-stamp="😂">😂</button><button data-stamp="🎉">🎉</button><button data-stamp="🙏">🙏</button></div></section>
-</main><footer>みんなトーク · 非公式のオリジナルアプリ</footer></div><dialog id="modal"><form method="dialog"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="modal-actions"><button value="cancel">キャンセル</button><button id="modalOk" value="default" class="primary">決定</button></div></form></dialog><script src="app.js"></script></body></html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06c755">
+  <title>みんなトーク</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="logo">●</span><b>みんなトーク</b></div>
+    <div id="meLabel" class="me">ゲスト</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="chats">トーク</button>
+    <button class="tab" data-view="friends">友だち</button>
+    <button class="tab" data-view="groups">グループ</button>
+    <button class="tab" data-view="profile">設定</button>
+  </nav>
+
+  <main>
+    <section id="chats" class="view active">
+      <div class="section-head"><h2>トーク</h2><button id="newChat">＋ 新しいトーク</button></div>
+      <input id="search" placeholder="トークを検索">
+      <div id="chatList" class="list"></div>
+    </section>
+
+    <section id="friends" class="view">
+      <div class="section-head"><h2>友だち</h2><button id="addFriend">＋ 追加</button></div>
+      <div id="friendList" class="list"></div>
+    </section>
+
+    <section id="groups" class="view">
+      <div class="section-head"><h2>グループ</h2><button id="newGroup">＋ 作成</button></div>
+      <div id="groupList" class="list"></div>
+    </section>
+
+    <section id="profile" class="view">
+      <h2>プロフィール・設定</h2>
+      <div class="profile-card">
+        <div id="profileCover" class="profile-cover"></div>
+        <div class="profile-avatar-wrap"><img id="avatarPreview" class="profile-avatar" alt="プロフィール画像" src=""></div>
+        <div class="profile-fields">
+          <label>ニックネーム<input id="nickname" maxlength="24" placeholder="ニックネーム"></label>
+          <label>ステータスメッセージ<input id="statusMessage" maxlength="80" placeholder="ひとこと"></label>
+          <label>プロフィール画像<input id="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <label>プロフィール背景画像<input id="coverImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <button id="saveProfile" class="primary">プロフィールを保存</button>
+        </div>
+      </div>
+      <p class="muted">公開チャットでは、住所・電話番号・学校名などの個人情報を書かないでください。画像は約1MB以下にしてください。</p>
+      <button id="logout" class="danger">この端末からログアウト</button>
+    </section>
+
+    <section id="room" class="view">
+      <div class="room-head">
+        <button id="back">← 戻る</button>
+        <b id="roomTitle">トーク</b>
+        <button id="inviteMember">＋招待</button>
+        <button id="wallpaperButton" title="トーク背景">壁紙</button>
+        <input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        <button id="voiceCall" title="音声通話">📞</button>
+        <button id="videoCall" title="ビデオ通話">🎥</button>
+        <button id="roomInfo">ⓘ</button>
+      </div>
+      <div id="callStatus" class="call-status" hidden></div>
+      <div id="messages" class="messages"></div>
+      <div id="replyPreview" class="reply-preview" hidden>
+        <div><b>返信先</b><small id="replyPreviewText"></small></div>
+        <button id="cancelReply" aria-label="返信をキャンセル">×</button>
+      </div>
+      <div class="composer">
+        <button id="emoji" title="絵文字">☺</button>
+        <label class="attach">＋<input id="imageFile" type="file" accept="image/*"></label>
+        <input id="messageInput" placeholder="メッセージを入力">
+        <button id="send">送信</button>
+      </div>
+      <div class="stamps">
+        <button data-stamp="👍">👍</button><button data-stamp="❤️">❤️</button>
+        <button data-stamp="😂">😂</button><button data-stamp="🎉">🎉</button>
+        <button data-stamp="🙏">🙏</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>みんなトーク · 非公式のオリジナルアプリ</footer>
+</div>
+
+<dialog id="modal">
+  <form method="dialog">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button value="cancel">キャンセル</button>
+      <button id="modalOk" value="default" class="primary">決定</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
